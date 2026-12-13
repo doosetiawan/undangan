@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin &amp; Scanner Buku Tamu Digital</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        /* Animasi Laser Scanner Penerima Tamu */
+        @keyframes scanLaser {
+            0%, 100% { top: 8%; }
+            50% { top: 88%; }
+        }
+        .scanner-laser {
+            animation: scanLaser 2.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen pb-16">
+
+    <!-- ===================================================================== -->
+    <!-- HEADER DASHBOARD ADMIN                                                -->
+    <!-- ===================================================================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="crown" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-serif font-bold text-lg sm:text-xl text-slate-900">Panel Admin &amp; Buku Tamu Digital</h1>
+                        <!-- <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">admin.html</span> -->
+                    </div>
+                    <p class="text-xs text-slate-500">Kelola Daftar Undangan, Validasi Barcode Check-In Anti-Pemalsuan &amp; Edit Konten</p>
+                </div>
+            </div>
+
+            <!-- <div class="flex items-center gap-2">
+                <a href="index.html" class="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition">
+                    <i data-lucide="external-link" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>Buka Halaman Undangan (index.html)</span>
+                </a>
+            </div> -->
+        </div>
+
+        <!-- Navigasi Tab Admin -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex overflow-x-auto gap-1 border-t border-slate-100">
+            <button onclick="switchAdminTab('guests')" id="tab-btn-guests" class="admin-tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-amber-600 text-amber-700 whitespace-nowrap flex items-center gap-2 cursor-pointer">
+                <i data-lucide="users" class="w-4 h-4"></i>
+                <span>Kelola Daftar Tamu &amp; Undangan</span>
+            </button>
+            <button onclick="switchAdminTab('scanner')" id="tab-btn-scanner" class="admin-tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer">
+                <i data-lucide="scan-line" class="w-4 h-4"></i>
+                <span>Scanner Check-In Penerima Tamu</span>
+            </button>
+            <button onclick="switchAdminTab('editor')" id="tab-btn-editor" class="admin-tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer">
+                <i data-lucide="file-edit" class="w-4 h-4"></i>
+                <span>Edit Konten Undangan</span>
+            </button>
+            <button onclick="switchAdminTab('wishes')" id="tab-btn-wishes" class="admin-tab-btn px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap flex items-center gap-2 cursor-pointer">
+                <i data-lucide="message-square-heart" class="w-4 h-4"></i>
+                <span>Daftar Ucapan &amp; RSVP</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+        <!-- RINGKASAN STATISTIK REAL-TIME -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                <div class="flex items-center justify-between text-slate-500 mb-1">
+                    <span class="text-xs font-medium">Total Tamu Diundang</span>
+                    <i data-lucide="users" class="w-4 h-4 text-blue-600"></i>
+                </div>
+                <p id="admin-stat-total" class="text-2xl font-bold text-slate-900">0</p>
+                <p id="admin-stat-pax" class="text-[11px] text-slate-500 mt-0.5">Total Kuota: 0 Pax</p>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                <div class="flex items-center justify-between text-slate-500 mb-1">
+                    <span class="text-xs font-medium">Sudah Check-In (Hadir)</span>
+                    <i data-lucide="user-check" class="w-4 h-4 text-emerald-600"></i>
+                </div>
+                <p id="admin-stat-checkedin" class="text-2xl font-bold text-emerald-600">0</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Terverifikasi Barcode</p>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                <div class="flex items-center justify-between text-slate-500 mb-1">
+                    <span class="text-xs font-medium">Belum Hadir</span>
+                    <i data-lucide="clock" class="w-4 h-4 text-amber-600"></i>
+                </div>
+                <p id="admin-stat-pending" class="text-2xl font-bold text-amber-600">0</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Menunggu Kedatangan</p>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+                <div class="flex items-center justify-between text-slate-500 mb-1">
+                    <span class="text-xs font-medium">Tamu VIP</span>
+                    <i data-lucide="award" class="w-4 h-4 text-purple-600"></i>
+                </div>
+                <p id="admin-stat-vip" class="text-2xl font-bold text-purple-600">0</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Prioritas Meja Depan</p>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- TAB 1: KELOLA DAFTAR TAMU & UNDANGAN                              -->
+        <!-- ================================================================= -->
+        <div id="admin-tab-guests" class="admin-tab-content space-y-6">
+            <!-- Form Tambah Tamu Baru -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+                <h2 class="font-bold text-base text-slate-900 mb-1 flex items-center gap-2">
+                    <i data-lucide="user-plus" class="w-4 h-4 text-amber-600"></i>
+                    <span>Tambah Tamu ke Daftar Undangan (Generate Tiket &amp; Barcode Unik)</span>
+                </h2>
+                <p class="text-xs text-slate-500 mb-4">Hanya tamu yang terdaftar di daftar ini yang kode barcodenya valid saat di-scan di meja penerima tamu.</p>
+
+                <form onsubmit="handleAddGuest(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <div class="lg:col-span-2">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap Tamu</label>
+                        <input type="text" id="new-guest-name" required placeholder="Contoh: Bpk. Ahmad Dahlan & Keluarga"
+                               class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Kategori Tamu</label>
+                        <select id="new-guest-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="VIP">VIP</option>
+                            <option value="Keluarga">Keluarga</option>
+                            <option value="Teman" selected>Teman</option>
+                            <option value="Reguler">Reguler</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">No. WhatsApp &amp; Kuota</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="new-guest-wa" placeholder="0812..."
+                                   class="w-2/3 px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <input type="number" id="new-guest-pax" min="1" max="10" value="2" title="Jumlah Pax"
+                                   class="w-1/3 px-2.5 py-2.5 rounded-xl border border-slate-300 text-sm text-center focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah Tamu</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabel Daftar Tamu -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-xs overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <h3 class="font-bold text-base text-slate-900">Daftar Tamu Terdaftar</h3>
+                    <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <div class="relative flex-1 sm:w-64">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="admin-guest-search" oninput="renderAdminGuestTable()" placeholder="Cari nama atau kode tiket..."
+                                   class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+                        <select id="admin-guest-filter" onchange="renderAdminGuestTable()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none">
+                            <option value="ALL">Semua Status</option>
+                            <option value="CHECKED_IN">Sudah Check-In</option>
+                            <option value="PENDING">Belum Hadir</option>
+                        </select>
+                        <button onclick="downloadGuestExcel()" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm cursor-pointer">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Download Excel</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                                <th class="py-3 px-4 font-semibold">Kode Tiket</th>
+                                <th class="py-3 px-4 font-semibold">Nama Tamu</th>
+                                <th class="py-3 px-4 font-semibold">Kategori &amp; Pax</th>
+                                <th class="py-3 px-4 font-semibold">Status Check-In</th>
+                                <th class="py-3 px-4 font-semibold">Isi Amplop</th>
+                                <th class="py-3 px-4 font-semibold text-right">Aksi Undangan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-guest-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                            <!-- Diisi dinamis oleh JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- TAB 2: SCANNER CHECK-IN PENERIMA TAMU (MEJA RESEPSIONIS)          -->
+        <!-- ================================================================= -->
+        <div id="admin-tab-scanner" class="admin-tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Kolom Kiri: Viewfinder Kamera & Input Scan -->
+                <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
+                                <i data-lucide="scan-line" class="w-5 h-5 text-amber-600"></i>
+                                <span>Scanner Meja Penerima Tamu</span>
+                            </h2>
+                            <p class="text-xs text-slate-500">Validasi barcode E-Ticket untuk mencegah undangan palsu</p>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold flex items-center gap-1">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Siap Scan
+                        </span>
+                    </div>
+
+                    <!-- Bingkai Simulasi Kamera Scanner -->
+                    <div class="relative rounded-2xl bg-slate-900 aspect-video max-h-64 mx-auto overflow-hidden flex flex-col items-center justify-center p-4 mb-4 border-2 border-slate-800">
+                        <div class="relative w-48 h-40 border-2 border-white/30 rounded-xl flex items-center justify-center">
+                            <div class="absolute -top-0.5 -left-0.5 w-6 h-6 border-t-4 border-l-4 border-amber-400 rounded-tl-lg"></div>
+                            <div class="absolute -top-0.5 -right-0.5 w-6 h-6 border-t-4 border-r-4 border-amber-400 rounded-tr-lg"></div>
+                            <div class="absolute -bottom-0.5 -left-0.5 w-6 h-6 border-b-4 border-l-4 border-amber-400 rounded-bl-lg"></div>
+                            <div class="absolute -bottom-0.5 -right-0.5 w-6 h-6 border-b-4 border-r-4 border-amber-400 rounded-br-lg"></div>
+
+                            <!-- Animasi Garis Laser -->
+                            <div class="scanner-laser absolute left-2 right-2 h-0.5 bg-red-500 shadow-[0_0_10px_#ef4444]"></div>
+
+                            <div class="text-center text-white/70">
+                                <i data-lucide="qr-code" class="w-12 h-12 mx-auto mb-1 opacity-60"></i>
+                                <p class="text-[10px] tracking-wider uppercase">Arahkan QR / Barcode Tamu</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input Manual / Hasil Bacaan Barcode -->
+                    <form onsubmit="handleManualScan(event)" class="space-y-3">
+                        <label class="block text-xs font-semibold text-slate-700">Input / Scan Kode Undangan Tamu:</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="scanner-code-input" placeholder="Masukkan kode (cth: WED-8821)"
+                                   class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 font-mono text-sm uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm shadow-sm flex items-center gap-1.5 cursor-pointer">
+                                <i data-lucide="check-circle" class="w-4 h-4"></i>
+                                <span>Validasi</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Tombol Simulasi Scan Cepat -->
+                    <div class="mt-5 pt-4 border-t border-slate-100">
+                        <p class="text-xs font-semibold text-slate-600 mb-2">Simulasi Scan Kamera Cepat (Klik untuk Uji):</p>
+                        <div id="quick-scan-buttons" class="flex flex-wrap gap-2">
+                            <!-- Diisi dinamis dengan daftar tamu + 1 tombol barcode palsu -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Hasil Validasi Check-In Anti-Pemalsuan -->
+                <div class="lg:col-span-6 space-y-4">
+                    <div id="scan-result-box" class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center min-h-[260px] flex flex-col items-center justify-center">
+                        <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                            <i data-lucide="qr-code" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-bold text-base text-slate-700">Menunggu Pemindaian Barcode</h3>
+                        <p class="text-xs text-slate-500 max-w-sm mt-1">
+                            Silakan scan QR Code pada E-Ticket tamu atau pilih salah satu tombol simulasi di samping untuk melihat hasil validasi sistem.
+                        </p>
+                    </div>
+
+                    <!-- Riwayat Log Check-In Terbaru -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+                        <h3 class="font-bold text-sm text-slate-900 mb-3 flex items-center gap-2">
+                            <i data-lucide="history" class="w-4 h-4 text-emerald-600"></i>
+                            <span>Log Kedatangan Tamu (Real-Time)</span>
+                        </h3>
+                        <div id="checkin-log-list" class="space-y-2 max-h-56 overflow-y-auto">
+                            <!-- Diisi dinamis oleh JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- TAB 3: EDIT KONTEN UNDANGAN                                       -->
+        <!-- ================================================================= -->
+        <div id="admin-tab-editor" class="admin-tab-content hidden">
+            <form onsubmit="handleSaveContentEditor(event)" class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="font-bold text-lg text-slate-900">Edit Konten Undangan Digital</h2>
+                        <p class="text-xs text-slate-500">Perubahan yang disimpan akan langsung disinkronkan ke halaman <strong>index.html</strong>.</p>
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan Perubahan Undangan</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Profil Mempelai Wanita -->
+                    <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-sm text-slate-800 border-b border-slate-200 pb-2">1. Profil Mempelai Wanita</h3>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Panggilan Wanita</label>
+                            <input type="text" id="edit-bride-nick" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap &amp; Gelar</label>
+                            <input type="text" id="edit-bride-full" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kedua Orang Tua</label>
+                            <input type="text" id="edit-bride-parents" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Profil Mempelai Pria -->
+                    <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-sm text-slate-800 border-b border-slate-200 pb-2">2. Profil Mempelai Pria</h3>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Panggilan Pria</label>
+                            <input type="text" id="edit-groom-nick" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap &amp; Gelar</label>
+                            <input type="text" id="edit-groom-full" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Kedua Orang Tua</label>
+                            <input type="text" id="edit-groom-parents" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Detail Waktu & Tempat -->
+                    <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-sm text-slate-800 border-b border-slate-200 pb-2">3. Waktu &amp; Lokasi Acara</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Teks Tanggal Acara</label>
+                                <input type="text" id="edit-event-date" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tema Default</label>
+                                <select id="edit-default-theme" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                                    <option value="rose">Floral Rose Gold</option>
+                                    <option value="emerald">Royal Emerald</option>
+                                    <option value="navy">Classic Navy</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Akad Nikah</label>
+                                <input type="text" id="edit-akad-time" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Tempat Akad</label>
+                                <input type="text" id="edit-akad-place" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Resepsi</label>
+                                <input type="text" id="edit-resepsi-time" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Gedung Resepsi</label>
+                                <input type="text" id="edit-resepsi-place" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Lengkap Resepsi</label>
+                            <input type="text" id="edit-resepsi-address" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Link Google Maps Resepsi</label>
+                            <input type="url" id="edit-resepsi-map" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                    </div>
+
+                    <!-- Amplop Digital, Kado & Quotes -->
+                    <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <h3 class="font-bold text-sm text-slate-800 border-b border-slate-200 pb-2">4. Amplop Digital, Kado &amp; Quotes</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Bank 1 &amp; No. Rekening</label>
+                                <input type="text" id="edit-bank1-name" placeholder="BANK BCA" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white mb-1">
+                                <input type="text" id="edit-bank1-acc" placeholder="No. Rekening" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Bank 2 &amp; No. Rekening</label>
+                                <input type="text" id="edit-bank2-name" placeholder="BANK MANDIRI" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs bg-white mb-1">
+                                <input type="text" id="edit-bank2-acc" placeholder="No. Rekening" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-mono bg-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Pengiriman Kado Fisik</label>
+                            <input type="text" id="edit-gift-address" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Quotes / Ayat Suci</label>
+                            <textarea id="edit-quotes-text" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs bg-white"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- ================================================================= -->
+        <!-- TAB 4: DAFTAR UCAPAN & RSVP                                       -->
+        <!-- ================================================================= -->
+        <div id="admin-tab-wishes" class="admin-tab-content hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 class="font-bold text-base text-slate-900">Ucapan &amp; Konfirmasi Kehadiran (RSVP)</h2>
+                        <p class="text-xs text-slate-500">Daftar seluruh doa restu dan konfirmasi kehadiran yang dikirim oleh tamu undangan</p>
+                    </div>
+                </div>
+                <div id="admin-wishes-container" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Diisi dinamis oleh JS -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFIKASI                                                      -->
+    <!-- ===================================================================== -->
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+        <div class="bg-stone-900/95 text-white px-5 py-2.5 rounded-full shadow-xl text-xs font-medium flex items-center gap-2">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+            <span id="toast-message">Berhasil!</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT PANEL ADMIN & SCANNER                                      -->
+    <!-- ===================================================================== -->
+    <script>
+        lucide.createIcons();
+
+        const CONFIG_STORAGE_KEY = 'wedding_shared_config_v1';
+        const GUESTS_STORAGE_KEY = 'wedding_shared_guests_v1';
+        const WISHES_STORAGE_KEY = 'wedding_shared_wishes_v1';
+
+        const defaultWeddingConfig = {
+            brideNick: 'Nabila',
+            brideFull: 'Nabila Azzahra Putri, S.Kom.',
+            brideParents: 'Bapak H. Ahmad Fauzi & Ibu Hj. Siti Aminah',
+            brideIg: '@nabila.azzahra',
+            groomNick: 'Bagas',
+            groomFull: 'Bagas Pratama Wijaya, S.T.',
+            groomParents: 'Bapak Ir. Hendra Wijaya & Ibu Ratna Dewi',
+            groomIg: '@bagas.pratama',
+            eventDate: 'Minggu, 20 Desember 2026',
+            akadTime: 'Pukul 08.00 – 10.00 WIB',
+            akadPlace: 'Masjid Agung Baitul Hakim',
+            akadAddress: 'Jl. Alun-Alun Barat No. 12, Kota Madiun, Jawa Timur',
+            akadMap: 'https://www.google.com/maps/search/?api=1&query=Masjid%20Agung%20Baitul%20Hakim%20Madiun',
+            resepsiTime: 'Pukul 11.00 – 14.00 WIB',
+            resepsiPlace: 'Grand Ballroom Hotel Kartika',
+            resepsiAddress: 'Jl. Pahlawan No. 54, Manguharjo, Kota Madiun, Jawa Timur',
+            resepsiMap: 'https://www.google.com/maps/search/?api=1&query=Grand%20Ballroom%20Hotel%20Kartika%20Madiun',
+            bank1Name: 'BANK BCA',
+            bank1Acc: '1770982341',
+            bank1Holder: 'a.n. Nabila Azzahra Putri',
+            bank2Name: 'BANK MANDIRI',
+            bank2Acc: '1710008452910',
+            bank2Holder: 'a.n. Bagas Pratama Wijaya',
+            giftReceiver: 'Nabila Azzahra (0812-3456-7890)',
+            giftAddress: 'Jl. Melati Indah No. 28, Kel. Manguharjo, Kec. Manguharjo, Kota Madiun, Jawa Timur 63127',
+            quotesText: '“Dan di antara tanda-tanda (kebesaran)-Nya ialah Dia menciptakan pasangan-pasangan untukmu dari jenismu sendiri, agar kamu cenderung dan merasa tenteram kepadanya, dan Dia menjadikan di antaramu rasa kasih dan sayang.”',
+            quotesSource: '— QS. Ar-Rum: 21 —',
+            defaultTheme: 'rose'
+        };
+
+        const initialGuestList = [
+            { code: 'WED-8821', name: 'dr. Rizky Ramadhan & Istri', category: 'VIP', wa: '081234567801', pax: 2, checkedIn: false, checkInTime: null, envelopeAmount: 0 },
+            { code: 'WED-8822', name: 'Anisa Rahmawati', category: 'Teman', wa: '081234567802', pax: 1, checkedIn: true, checkInTime: '08:42 WIB', envelopeAmount: 0 },
+            { code: 'WED-8823', name: 'Keluarga Besar Bpk. H. Suryanto', category: 'Keluarga', wa: '081234567803', pax: 4, checkedIn: false, checkInTime: null, envelopeAmount: 0 },
+            { code: 'WED-8824', name: 'Bpk. Ir. Budi Santoso, M.T.', category: 'VIP', wa: '081234567804', pax: 2, checkedIn: false, checkInTime: null, envelopeAmount: 0 },
+            { code: 'WED-8825', name: 'Salsabila Putri & Partner', category: 'Teman', wa: '081234567805', pax: 2, checkedIn: false, checkInTime: null, envelopeAmount: 0 }
+        ];
+
+        const defaultWishes = [
+            { name: 'dr. Rizky Ramadhan & Istri', status: 'Hadir', message: 'Selamat menempuh hidup baru Nabila & Bagas! Semoga menjadi keluarga sakinah, mawaddah, warahmah sampai akhir hayat.', time: 'Baru saja' },
+            { name: 'Anisa Rahmawati', status: 'Hadir', message: 'MasyaAllah akhirnya sah! Lancar terus sampai hari H ya sahabatku Nabila & Bagas.', time: '1 jam lalu' },
+            { name: 'Keluarga Bpk. H. Suryanto', status: 'Hadir', message: 'Barakallahu lakuma wa baraka alaikuma wa jamaa bainakuma fi khair. InsyaAllah kami sekeluarga hadir.', time: '3 jam lalu' }
+        ];
+
+        function loadWeddingConfig() {
+            try {
+                const raw = localStorage.getItem(CONFIG_STORAGE_KEY);
+                return raw ? { ...defaultWeddingConfig, ...JSON.parse(raw) } : { ...defaultWeddingConfig };
+            } catch (e) {
+                return { ...defaultWeddingConfig };
+            }
+        }
+
+        function loadGuestDatabase() {
+            try {
+                const raw = localStorage.getItem(GUESTS_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed.map(g => ({
+                            ...g,
+                            envelopeAmount: Number(g.envelopeAmount || 0)
+                        }));
+                    }
+                }
+            } catch (e) {}
+            localStorage.setItem(GUESTS_STORAGE_KEY, JSON.stringify(initialGuestList));
+            return [...initialGuestList];
+        }
+
+        function loadWishes() {
+            try {
+                const raw = localStorage.getItem(WISHES_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {}
+            return [...defaultWishes];
+        }
+
+        let weddingConfig = loadWeddingConfig();
+        let guestDatabase = loadGuestDatabase();
+
+        function saveGuestDatabase() {
+            localStorage.setItem(GUESTS_STORAGE_KEY, JSON.stringify(guestDatabase));
+        }
+
+        // -------------------------------------------------------------------
+        // NAVIGASI TAB ADMIN
+        // -------------------------------------------------------------------
+        function switchAdminTab(tabName) {
+            document.querySelectorAll('.admin-tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`admin-tab-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+                btn.classList.remove('border-amber-600', 'text-amber-700');
+                btn.classList.add('border-transparent', 'text-slate-500');
+            });
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.add('border-amber-600', 'text-amber-700');
+                activeBtn.classList.remove('border-transparent', 'text-slate-500');
+            }
+
+            if (tabName === 'editor') populateContentEditorForm();
+            if (tabName === 'wishes') renderAdminWishes();
+            if (tabName === 'scanner') renderQuickScanButtons();
+        }
+
+        // -------------------------------------------------------------------
+        // STATISTIK & KELOLA DAFTAR TAMU
+        // -------------------------------------------------------------------
+        function refreshAdminDashboard() {
+            guestDatabase = loadGuestDatabase();
+            const totalGuests = guestDatabase.length;
+            const totalPax = guestDatabase.reduce((sum, g) => sum + Number(g.pax || 1), 0);
+            const checkedInCount = guestDatabase.filter(g => g.checkedIn).length;
+            const pendingCount = totalGuests - checkedInCount;
+            const vipCount = guestDatabase.filter(g => g.category === 'VIP').length;
+
+            document.getElementById('admin-stat-total').textContent = totalGuests;
+            document.getElementById('admin-stat-pax').textContent = `Total Kuota: ${totalPax} Pax`;
+            document.getElementById('admin-stat-checkedin').textContent = checkedInCount;
+            document.getElementById('admin-stat-pending').textContent = pendingCount;
+            document.getElementById('admin-stat-vip').textContent = vipCount;
+
+            renderAdminGuestTable();
+            renderQuickScanButtons();
+            renderCheckInLogs();
+            renderAdminWishes();
+        }
+
+        function handleAddGuest(event) {
+            event.preventDefault();
+            const name = document.getElementById('new-guest-name').value.trim();
+            const category = document.getElementById('new-guest-category').value;
+            const wa = document.getElementById('new-guest-wa').value.trim() || '-';
+            const pax = parseInt(document.getElementById('new-guest-pax').value, 10) || 1;
+
+            if (!name) return;
+
+            const randomDigits = Math.floor(1000 + Math.random() * 9000);
+            const uniqueCode = `WED-${randomDigits}`;
+
+            guestDatabase.unshift({
+                code: uniqueCode,
+                name,
+                category,
+                wa,
+                pax,
+                checkedIn: false,
+                checkInTime: null,
+                envelopeAmount: 0
+            });
+
+            saveGuestDatabase();
+            document.getElementById('new-guest-name').value = '';
+            document.getElementById('new-guest-wa').value = '';
+            refreshAdminDashboard();
+            showToast(`Tamu "${name}" ditambahkan (${uniqueCode})`);
+        }
+
+        function deleteGuest(code) {
+            guestDatabase = guestDatabase.filter(g => g.code !== code);
+            saveGuestDatabase();
+            refreshAdminDashboard();
+            showToast('Tamu berhasil dihapus dari daftar undangan');
+        }
+
+        function copyGuestInviteLink(code) {
+            const guest = guestDatabase.find(g => g.code === code);
+            if (!guest) return;
+            const baseUrl = window.location.href.replace(/admin\.html.*$/, 'index.html');
+            const url = `${baseUrl}?to=${encodeURIComponent(guest.name)}&code=${encodeURIComponent(guest.code)}`;
+            copyText(url, `Link undangan ${guest.name}`);
+        }
+
+        function updateEnvelopeAmount(code, value) {
+            const guest = guestDatabase.find(g => g.code === code);
+            if (!guest) return;
+
+            const amount = Math.max(0, parseInt(String(value).replace(/[^0-9]/g, ''), 10) || 0);
+            guest.envelopeAmount = amount;
+            saveGuestDatabase();
+            renderCheckInLogs();
+            showToast(`Isi amplop ${guest.name}: ${formatRupiah(amount)}`);
+        }
+
+        function formatRupiah(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(Number(amount || 0));
+        }
+
+        function downloadGuestExcel() {
+            const checkedGuests = guestDatabase.filter(g => g.checkedIn);
+            const totalEnvelope = checkedGuests.reduce((sum, g) => sum + Number(g.envelopeAmount || 0), 0);
+            const rows = checkedGuests.map(g => `
+                <tr>
+                    <td>${escapeHTML(g.code)}</td>
+                    <td>${escapeHTML(g.name)}</td>
+                    <td>${escapeHTML(g.category)}</td>
+                    <td>${Number(g.pax || 1)}</td>
+                    <td>${escapeHTML(g.checkInTime || '-')}</td>
+                    <td>${Number(g.envelopeAmount || 0)}</td>
+                </tr>
+            `).join('');
+
+            const html = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">
+                <head><meta charset="UTF-8"></head>
+                <body>
+                    <table border="1">
+                        <thead>
+                            <tr>
+                                <th>Kode Tiket</th>
+                                <th>Nama Tamu</th>
+                                <th>Kategori</th>
+                                <th>Pax</th>
+                                <th>Waktu Check-In</th>
+                                <th>Isi Amplop (Rp)</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows}</tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="5"><strong>Total Isi Amplop</strong></td>
+                                <td><strong>${totalEnvelope}</strong></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `daftar-tamu-hadir-${new Date().toISOString().slice(0, 10)}.xls`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Daftar tamu hadir berhasil didownload');
+        }
+
+        function renderAdminGuestTable() {
+            const search = (document.getElementById('admin-guest-search').value || '').toLowerCase();
+            const filter = document.getElementById('admin-guest-filter').value;
+            const tbody = document.getElementById('admin-guest-tbody');
+
+            const filtered = guestDatabase.filter(g => {
+                const matchText = g.name.toLowerCase().includes(search) || g.code.toLowerCase().includes(search);
+                const matchStatus = filter === 'ALL'
+                    || (filter === 'CHECKED_IN' && g.checkedIn)
+                    || (filter === 'PENDING' && !g.checkedIn);
+                return matchText && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">Tidak ada data tamu yang cocok dengan filter pencarian.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(g => {
+                const catBadge = g.category === 'VIP'
+                    ? 'bg-purple-100 text-purple-700'
+                    : g.category === 'Keluarga'
+                    ? 'bg-blue-100 text-blue-700'
+                    : 'bg-slate-100 text-slate-700';
+
+                const statusBadge = g.checkedIn
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">✓ Hadir (${escapeHTML(g.checkInTime)})</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 text-[11px] font-semibold">Belum Hadir</span>`;
+
+                const previewHref = `index.html?to=${encodeURIComponent(g.name)}&code=${encodeURIComponent(g.code)}`;
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 font-mono text-xs font-bold text-slate-700">${escapeHTML(g.code)}</td>
+                        <td class="py-3 px-4">
+                            <p class="font-semibold text-slate-900">${escapeHTML(g.name)}</p>
+                            <p class="text-[11px] text-slate-400">WA: ${escapeHTML(g.wa)}</p>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${catBadge}">${escapeHTML(g.category)}</span>
+                            <span class="text-xs text-slate-500 ml-1">&bull; ${g.pax} Pax</span>
+                        </td>
+                        <td class="py-3 px-4">${statusBadge}</td>
+                        <td class="py-3 px-4">
+                            ${g.checkedIn ? `
+                                <input type="number" min="0" step="1000" value="${Number(g.envelopeAmount || 0)}"
+                                       onchange="updateEnvelopeAmount('${escapeHTML(g.code)}', this.value)"
+                                       class="w-28 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                       placeholder="Nominal Rp">
+                            ` : `<span class="text-slate-400 text-xs">Belum check-in</span>`}
+                        </td>
+                        <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                            <a href="${previewHref}" title="Lihat Undangan & Barcode Tamu Ini" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold inline-flex items-center gap-1">
+                                <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
+                                <span>Undangan</span>
+                            </a>
+                            <button onclick="copyGuestInviteLink('${escapeHTML(g.code)}')" title="Salin Link Undangan" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
+                                <i data-lucide="link" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="deleteGuest('${escapeHTML(g.code)}')" title="Hapus Tamu" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs inline-flex items-center cursor-pointer">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // -------------------------------------------------------------------
+        // SCANNER CHECK-IN & VALIDASI ANTI-PEMALSUAN
+        // -------------------------------------------------------------------
+        function renderQuickScanButtons() {
+            const container = document.getElementById('quick-scan-buttons');
+            if (!container) return;
+
+            const guestBtns = guestDatabase.slice(0, 4).map(g => `
+                <button type="button" onclick="triggerQuickScan('${escapeHTML(g.code)}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 hover:text-amber-800 text-slate-700 text-[11px] font-mono font-semibold transition cursor-pointer">
+                    Scan: ${escapeHTML(g.code)}
+                </button>
+            `).join('');
+
+            const fakeBtn = `
+                <button type="button" onclick="triggerQuickScan('FAKE-999-XYZ')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-mono font-semibold transition cursor-pointer">
+                    Scan Barcode Palsu
+                </button>
+            `;
+
+            container.innerHTML = guestBtns + fakeBtn;
+        }
+
+        function triggerQuickScan(code) {
+            document.getElementById('scanner-code-input').value = code;
+            processBarcodeValidation(code);
+        }
+
+        function handleManualScan(event) {
+            event.preventDefault();
+            const code = document.getElementById('scanner-code-input').value.trim().toUpperCase();
+            if (!code) return;
+            processBarcodeValidation(code);
+        }
+
+        function processBarcodeValidation(rawCode) {
+            const code = rawCode.trim().toUpperCase();
+            const resultBox = document.getElementById('scan-result-box');
+            guestDatabase = loadGuestDatabase();
+            const guestIndex = guestDatabase.findIndex(g => g.code.toUpperCase() === code);
+
+            // KASUS 1: KODE TIDAK ADA DI DAFTAR UNDANGAN (PALSU / TIDAK TERDAFTAR)
+            if (guestIndex === -1) {
+                resultBox.className = 'bg-rose-50 border-2 border-rose-500 rounded-2xl p-6 text-center min-h-[260px] flex flex-col items-center justify-center shadow-md';
+                resultBox.innerHTML = `
+                    <div class="w-16 h-16 rounded-full bg-rose-600 text-white flex items-center justify-center mb-3 shadow-lg">
+                        <i data-lucide="shield-x" class="w-9 h-9"></i>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-bold uppercase tracking-wider mb-2">DITOLAK — TIDAK TERDAFTAR</span>
+                    <h3 class="font-bold text-xl text-rose-900">Kode Undangan Tidak Valid / Palsu!</h3>
+                    <p class="font-mono text-sm font-bold text-rose-700 mt-1">Kode: ${escapeHTML(code)}</p>
+                    <p class="text-xs text-rose-800 max-w-sm mt-2 leading-relaxed">
+                        Kode barcode ini <strong>tidak ditemukan</strong> dalam daftar tamu undangan resmi. Petugas penerima tamu harap melakukan konfirmasi manual.
+                    </p>
+                `;
+                lucide.createIcons();
+                showToast('PERINGATAN: Kode undangan tidak terdaftar!');
+                return;
+            }
+
+            const guest = guestDatabase[guestIndex];
+
+            // KASUS 2: KODE VALID NAMUN SUDAH PERNAH CHECK-IN SEBELUMNYA
+            if (guest.checkedIn) {
+                resultBox.className = 'bg-amber-50 border-2 border-amber-500 rounded-2xl p-6 text-center min-h-[260px] flex flex-col items-center justify-center shadow-md';
+                resultBox.innerHTML = `
+                    <div class="w-16 h-16 rounded-full bg-amber-500 text-white flex items-center justify-center mb-3 shadow-lg">
+                        <i data-lucide="alert-triangle" class="w-9 h-9"></i>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-amber-600 text-white text-xs font-bold uppercase tracking-wider mb-2">PERINGATAN — SUDAH CHECK-IN</span>
+                    <h3 class="font-bold text-xl text-amber-900">${escapeHTML(guest.name)}</h3>
+                    <p class="text-xs font-semibold text-amber-800 mt-1">Kategori: ${escapeHTML(guest.category)} &bull; Kuota: ${guest.pax} Orang</p>
+                    <p class="text-xs text-amber-800 max-w-sm mt-2 leading-relaxed">
+                        Barcode <strong>${escapeHTML(guest.code)}</strong> sudah tercatat masuk pada pukul <strong>${escapeHTML(guest.checkInTime)}</strong>. Pastikan bukan duplikasi tiket.
+                    </p>
+                `;
+                lucide.createIcons();
+                showToast('Barcode sudah pernah digunakan check-in sebelumnya!');
+                return;
+            }
+
+            // KASUS 3: KODE VALID & BELUM CHECK-IN -> IZINKAN MASUK & CATAT JAM
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} WIB`;
+            guestDatabase[guestIndex].checkedIn = true;
+            guestDatabase[guestIndex].checkInTime = timeStr;
+            saveGuestDatabase();
+
+            resultBox.className = 'bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-6 text-center min-h-[260px] flex flex-col items-center justify-center shadow-md';
+            resultBox.innerHTML = `
+                <div class="w-16 h-16 rounded-full bg-emerald-600 text-white flex items-center justify-center mb-3 shadow-lg">
+                    <i data-lucide="check-circle-2" class="w-9 h-9"></i>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold uppercase tracking-wider mb-2">VALID — SILAKAN MASUK</span>
+                <h3 class="font-bold text-xl text-emerald-950">${escapeHTML(guest.name)}</h3>
+                <div class="mt-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-xl bg-white border border-emerald-200 text-xs font-bold text-emerald-800">
+                    <span>Kategori: ${escapeHTML(guest.category)}</span>
+                    <span>&bull;</span>
+                    <span>Kuota: ${guest.pax} Orang</span>
+                </div>
+                <p class="text-xs text-emerald-800 mt-3">
+                    Berhasil Check-In pada <strong>${timeStr}</strong> (${escapeHTML(guest.code)})
+                </p>
+            `;
+
+            refreshAdminDashboard();
+            lucide.createIcons();
+            showToast(`Check-In Berhasil: ${guest.name}`);
+        }
+
+        function renderCheckInLogs() {
+            const logContainer = document.getElementById('checkin-log-list');
+            if (!logContainer) return;
+
+            const checkedGuests = guestDatabase.filter(g => g.checkedIn);
+            if (checkedGuests.length === 0) {
+                logContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada tamu yang melakukan check-in.</p>`;
+                return;
+            }
+
+            logContainer.innerHTML = checkedGuests.map(g => `
+                <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-slate-800">${escapeHTML(g.name)}</p>
+                        <p class="text-[11px] text-slate-500 font-mono">${escapeHTML(g.code)} &bull; ${escapeHTML(g.category)} (${g.pax} Pax)</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-bold text-[11px]">
+                            ${escapeHTML(g.checkInTime)}
+                        </span>
+                        <input type="number" min="0" step="1000" value="${Number(g.envelopeAmount || 0)}"
+                               onchange="updateEnvelopeAmount('${escapeHTML(g.code)}', this.value)"
+                               class="w-24 px-2 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                               placeholder="Rp">
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // -------------------------------------------------------------------
+        // EDIT KONTEN UNDANGAN (SINKRON KE INDEX.HTML)
+        // -------------------------------------------------------------------
+        function populateContentEditorForm() {
+            weddingConfig = loadWeddingConfig();
+            document.getElementById('edit-bride-nick').value = weddingConfig.brideNick;
+            document.getElementById('edit-bride-full').value = weddingConfig.brideFull;
+            document.getElementById('edit-bride-parents').value = weddingConfig.brideParents;
+
+            document.getElementById('edit-groom-nick').value = weddingConfig.groomNick;
+            document.getElementById('edit-groom-full').value = weddingConfig.groomFull;
+            document.getElementById('edit-groom-parents').value = weddingConfig.groomParents;
+
+            document.getElementById('edit-event-date').value = weddingConfig.eventDate;
+            document.getElementById('edit-default-theme').value = weddingConfig.defaultTheme;
+            document.getElementById('edit-akad-time').value = weddingConfig.akadTime;
+            document.getElementById('edit-akad-place').value = weddingConfig.akadPlace;
+            document.getElementById('edit-resepsi-time').value = weddingConfig.resepsiTime;
+            document.getElementById('edit-resepsi-place').value = weddingConfig.resepsiPlace;
+            document.getElementById('edit-resepsi-address').value = weddingConfig.resepsiAddress;
+            document.getElementById('edit-resepsi-map').value = weddingConfig.resepsiMap;
+
+            document.getElementById('edit-bank1-name').value = weddingConfig.bank1Name;
+            document.getElementById('edit-bank1-acc').value = weddingConfig.bank1Acc;
+            document.getElementById('edit-bank2-name').value = weddingConfig.bank2Name;
+            document.getElementById('edit-bank2-acc').value = weddingConfig.bank2Acc;
+            document.getElementById('edit-gift-address').value = weddingConfig.giftAddress;
+            document.getElementById('edit-quotes-text').value = weddingConfig.quotesText;
+        }
+
+        function handleSaveContentEditor(event) {
+            event.preventDefault();
+            weddingConfig.brideNick = document.getElementById('edit-bride-nick').value.trim() || weddingConfig.brideNick;
+            weddingConfig.brideFull = document.getElementById('edit-bride-full').value.trim() || weddingConfig.brideFull;
+            weddingConfig.brideParents = document.getElementById('edit-bride-parents').value.trim() || weddingConfig.brideParents;
+
+            weddingConfig.groomNick = document.getElementById('edit-groom-nick').value.trim() || weddingConfig.groomNick;
+            weddingConfig.groomFull = document.getElementById('edit-groom-full').value.trim() || weddingConfig.groomFull;
+            weddingConfig.groomParents = document.getElementById('edit-groom-parents').value.trim() || weddingConfig.groomParents;
+
+            weddingConfig.eventDate = document.getElementById('edit-event-date').value.trim() || weddingConfig.eventDate;
+            weddingConfig.defaultTheme = document.getElementById('edit-default-theme').value;
+            weddingConfig.akadTime = document.getElementById('edit-akad-time').value.trim() || weddingConfig.akadTime;
+            weddingConfig.akadPlace = document.getElementById('edit-akad-place').value.trim() || weddingConfig.akadPlace;
+            weddingConfig.resepsiTime = document.getElementById('edit-resepsi-time').value.trim() || weddingConfig.resepsiTime;
+            weddingConfig.resepsiPlace = document.getElementById('edit-resepsi-place').value.trim() || weddingConfig.resepsiPlace;
+            weddingConfig.resepsiAddress = document.getElementById('edit-resepsi-address').value.trim() || weddingConfig.resepsiAddress;
+            weddingConfig.resepsiMap = document.getElementById('edit-resepsi-map').value.trim() || weddingConfig.resepsiMap;
+
+            weddingConfig.bank1Name = document.getElementById('edit-bank1-name').value.trim() || weddingConfig.bank1Name;
+            weddingConfig.bank1Acc = document.getElementById('edit-bank1-acc').value.trim() || weddingConfig.bank1Acc;
+            weddingConfig.bank2Name = document.getElementById('edit-bank2-name').value.trim() || weddingConfig.bank2Name;
+            weddingConfig.bank2Acc = document.getElementById('edit-bank2-acc').value.trim() || weddingConfig.bank2Acc;
+            weddingConfig.giftAddress = document.getElementById('edit-gift-address').value.trim() || weddingConfig.giftAddress;
+            weddingConfig.quotesText = document.getElementById('edit-quotes-text').value.trim() || weddingConfig.quotesText;
+
+            localStorage.setItem(CONFIG_STORAGE_KEY, JSON.stringify(weddingConfig));
+            localStorage.setItem('wedding_theme', weddingConfig.defaultTheme);
+            showToast('Perubahan konten undangan berhasil disimpan & disinkronkan!');
+        }
+
+        function renderAdminWishes() {
+            const container = document.getElementById('admin-wishes-container');
+            if (!container) return;
+            const wishes = loadWishes();
+            container.innerHTML = wishes.map(w => `
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                    <h4 class="font-bold text-sm text-slate-900 mb-1">${escapeHTML(w.name)}</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed">${escapeHTML(w.message)}</p>
+                    <span class="text-[10px] text-slate-400 mt-1 block">${escapeHTML(w.time)}</span>
+                </div>
+            `).join('');
+        }
+
+        // -------------------------------------------------------------------
+        // UTILITAS (CLIPBOARD, TOAST, ESCAPE HTML)
+        // -------------------------------------------------------------------
+        function copyText(text, label = 'Teks') {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`${label} berhasil disalin!`);
+            } catch (err) {
+                showToast(`Gagal menyalin ${label}`);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.textContent = msg;
+            toast.classList.remove('opacity-0', '-translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', '-translate-y-2');
+            }, 2800);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Listener Real-Time jika ada perubahan dari index.html di tab lain
+        window.addEventListener('storage', () => {
+            refreshAdminDashboard();
+        });
+
+        // Cek parameter URL jika dibuka langsung dari tombol "Uji Barcode Ini" pada index.html
+        function initFromURLParams() {
+            const params = new URLSearchParams(window.location.search);
+            const tab = params.get('tab');
+            const code = params.get('code');
+
+            refreshAdminDashboard();
+            populateContentEditorForm();
+
+            if (tab === 'scanner') {
+                switchAdminTab('scanner');
+                if (code) {
+                    document.getElementById('scanner-code-input').value = code;
+                    processBarcodeValidation(code);
+                }
+            }
+        }
+
+        initFromURLParams();
+    </script>
+</body>
+</html>
